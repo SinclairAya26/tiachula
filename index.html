@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hola Tia Chula</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+      font-family: sans-serif;
+    }
+
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .titulo {
+      font-size: 36px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .carousel {
+      position: relative;
+      width: 95vw;
+      max-width: 1400px;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    .track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(.77,0,.18,1);
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 90vh;
+      max-height: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .slide-label {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 600;
+      text-align: center;
+      z-index: 2;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+
+    .btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      z-index: 3;
+    }
+
+    .btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .btn.prev { left: 20px; }
+    .btn.next { right: 20px; }
+
+    .counter {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      color: rgba(255,255,255,0.7);
+      font-size: 14px;
+      z-index: 3;
+      letter-spacing: 0.05em;
+    }
+
+    .dots {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .dot.active {
+      background: #fff;
+      transform: scale(1.35);
+    }
+
+    .barra-wrap {
+      width: 95vw;
+      max-width: 1400px;
+      height: 3px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .barra {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <h1 class="titulo">Hola Tia Chula, ¿Quiéres ser mi madrina de comunión?</h1>
+
+  <div class="carousel">
+    <div class="track" id="track">
+
+      <!-- SLIDE 1 -->
+      <div class="slide">
+        <img src="img/WhatsApp Image 2026-04-18 at 1.38.29 AM.jpeg" alt="Foto 1">
+        <span class="slide-label">Momento especial ✨</span>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <div class="slide">
+        <img src="img/WhatsApp Image 2026-04-18 at 1.39.45 AM (1).jpeg" alt="Foto 2">
+        <span class="slide-label">Recuerdos bonitos 💛</span>
+      </div>
+
+      <!-- SLIDE 3 -->
+      <div class="slide">
+        <img src="img/WhatsApp Image 2026-04-18 at 1.40.45 AM.jpeg" alt="Foto 3">
+        <span class="slide-label">Siempre juntos 🤍</span>
+      </div>
+
+      <!-- SLIDE 4 -->
+      <div class="slide">
+        <img src="img/WhatsApp Image 2026-04-18 at 1.42.42 AM.jpeg" alt="Foto 4">
+        <span class="slide-label">Un momento dulce 🍦</span>
+      </div>
+
+    </div>
+
+    <button class="btn prev" id="prev">&#8592;</button>
+    <button class="btn next" id="next">&#8594;</button>
+    <span class="counter" id="counter">1 / 4</span>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="barra-wrap">
+    <div class="barra" id="barra"></div>
+  </div>
+</div>
+
+<script>
+  const INTERVALO = 10000;
+
+  const track   = document.getElementById('track');
+  const dotsEl  = document.getElementById('dots');
+  const barra   = document.getElementById('barra');
+  const counter = document.getElementById('counter');
+  const total   = track.children.length;
+  let cur = 0, timer;
+
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => { goTo(i); startAuto(); };
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    cur = (n + total) % total;
+    track.style.transform = `translateX(-${cur * 100}%)`;
+    document.querySelectorAll('.dot').forEach((d, i) =>
+      d.classList.toggle('active', i === cur)
+    );
+    counter.textContent = `${cur + 1} / ${total}`;
+    resetBarra();
+  }
+
+  function resetBarra() {
+    barra.style.transition = 'none';
+    barra.style.width = '0%';
+    setTimeout(() => {
+      barra.style.transition = `width ${INTERVALO}ms linear`;
+      barra.style.width = '100%';
+    }, 30);
+  }
+
+  function startAuto() {
+    clearInterval(timer);
+    timer = setInterval(() => goTo(cur + 1), INTERVALO);
+  }
+
+  document.getElementById('prev').onclick = () => { goTo(cur - 1); startAuto(); };
+  document.getElementById('next').onclick = () => { goTo(cur + 1); startAuto(); };
+
+  resetBarra();
+  startAuto();
+</script>
+
+</body>
+</html>
